@@ -26,8 +26,11 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from utils.lector import cargar_directorio
 from utils.normalizador import normalizar_email, normalizar_nombre, normalizar_telefono
 
-# Directorio de datos por defecto: mismo lugar que este script
-_DIR_DEFAULT = os.path.dirname(os.path.abspath(__file__))
+# Directorio de entrada: datos_entrada/ junto a este script
+_DIR_DEFAULT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "datos_entrada")
+
+# Directorio de salida: datos_salida/ junto a este script
+_DIR_SALIDA = os.path.join(os.path.dirname(os.path.abspath(__file__)), "datos_salida")
 
 # Columnas que se incluyen en el archivo de salida (en el orden que existan)
 _COLS_SALIDA = [
@@ -123,7 +126,7 @@ def main():
     parser.add_argument(
         "--salida", "-o",
         default=None,
-        help="Nombre del archivo Excel de salida (default: resultado_busqueda_<termino>.xlsx)",
+        help="Ruta completa del archivo Excel de salida (default: datos_salida/resultado_busqueda_<termino>.xlsx)",
     )
     args = parser.parse_args()
 
@@ -145,7 +148,8 @@ def main():
     print(resumen.to_string(index=False))
 
     termino_limpio = args.termino.replace("@", "_").replace(" ", "_")[:30]
-    salida = args.salida or f"resultado_busqueda_{termino_limpio}.xlsx"
+    os.makedirs(_DIR_SALIDA, exist_ok=True)
+    salida = args.salida or os.path.join(_DIR_SALIDA, f"resultado_busqueda_{termino_limpio}.xlsx")
 
     with pd.ExcelWriter(salida, engine="openpyxl") as writer:
         resultado.to_excel(writer, sheet_name="Resultados", index=False)

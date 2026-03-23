@@ -210,3 +210,6 @@ __marimo__/
 CLAUDE.md
 archivos_md
 venv_listas_alumnos
+datos_entrada
+datos_salida
+.*
